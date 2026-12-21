@@ -1,0 +1,34 @@
+name: Frontend CI
+
+on:
+  push:
+    branches: [develop, main]
+  pull_request:
+    branches: [develop, main]
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run Unit & Component Tests (Jest + RTL)
+        env:
+          CI: true
+        run: npm test -- --watchAll=false
+
+      - name: Build TypeScript Production Bundle
+        env:
+          CI: true
+        run: npm run build
